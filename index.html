@@ -10,7 +10,9 @@
 <meta property="og:title" content="Jagannath Desai: video editor and motion designer">
 <meta property="og:description" content="Reels, brand films and explainers with motion graphics. Based in Bengaluru.">
 <meta property="og:url" content="https://bhargavang.github.io/jagannath-desai/">
-<meta property="og:image" content="https://bhargavang.github.io/jagannath-desai/img/showreel.jpg">
+<meta property="og:image" content="https://bhargavang.github.io/jagannath-desai/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0f1011">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f1011'/%3E%3Ctext x='16' y='21.5' font-family='Arial' font-weight='800' font-size='14' fill='%23f3f1ec' text-anchor='middle'%3EJD%3C/text%3E%3C/svg%3E">
@@ -167,7 +169,7 @@
   /* About */
   .about { padding: clamp(56px, 8vw, 104px) 0; border-top: 1px solid var(--line); }
   .about-grid { display: grid; grid-template-columns: 220px 1fr 1fr; gap: clamp(24px, 4vw, 56px); margin-top: clamp(28px, 4vw, 44px); }
-  .portrait { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 16px; filter: grayscale(.15); }
+  .portrait { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 16px; filter: grayscale(.15); }
   .about-text p { margin: 0 0 16px; color: var(--muted); }
   .about-text p:first-child { color: var(--ink); font-size: 20px; line-height: 1.5; }
   .timeline { list-style: none; margin: 0; padding: 0; }
@@ -203,7 +205,7 @@
 <header class="nav">
   <div class="wrap">
     <a class="mark" href="#top" aria-label="Jagannath Desai, back to top">JD</a>
-    <nav aria-label="Main"><a href="#work">Work</a><a class="hide-sm" href="#about">About</a><a href="#contact">Contact</a><a class="pill" href="mailto:jagannathdesai7@gmail.com">Email</a></nav>
+    <nav aria-label="Main"><a class="hide-sm" href="#about">About</a><a href="#work">Work</a><a href="#contact">Contact</a><a class="pill" href="mailto:jagannathdesai7@gmail.com">Email</a></nav>
   </div>
 </header>
 
@@ -248,6 +250,31 @@
     <button class="ring-toggle" type="button" aria-pressed="false" aria-label="Pause the moving tools" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="i-play" d="M8 5v14l11-7z"/></svg></button>
   </section>
 
+  <section class="about" id="about" aria-labelledby="about-title">
+    <div class="wrap">
+      <p class="label reveal">About</p>
+      <h2 id="about-title" class="reveal">Script to final cut</h2>
+      <div class="about-grid">
+        <img class="portrait reveal" src="img/portrait.jpg" alt="Jagannath Desai" width="280" height="280" loading="lazy">
+        <div class="about-text reveal">
+          <p>I'm a film-maker and editor. I can take a project from the script through the shoot to the edit and motion graphics.</p>
+          <p>At NIMHANS I spent two and a half years making films, explainers and reels for the suicide prevention team. Since then I've edited for food brands, a solar company, a tech startup and a feature film, and I now make video and AI-assisted content for healthcare brands at Oworks.</p>
+          <ul class="facts-row">
+            <li><b>Study</b>Bachelor's in Animation &amp; VFX, Arena Animation</li>
+            <li><b>Languages</b>Kannada, English, Telugu, Hindi</li>
+          </ul>
+        </div>
+        <div class="timeline-wrap reveal">
+          <ol class="timeline" aria-label="Work history">
+            <li><h3>Multimedia Designer, Oworks Pvt Ltd</h3><span class="when">Mar 2026 – now</span><p>Video editing, motion graphics and AI-generated content for healthcare campaigns.</p></li>
+            <li><h3>Freelance editor &amp; motion designer</h3><span class="when">Sep – Dec 2025</span><p>Akshar Yoga, Dexler Energy, Janmotsava (film), Chelvies, BYG Brewski, Kuvi Networks.</p></li>
+            <li><h3>Visual Designer, NIMHANS</h3><span class="when">Jan 2023 – Jun 2025</span><p>Suicide Prevention Team (N-SPRITE), Bengaluru.</p></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="work" id="work" aria-labelledby="work-title">
     <div class="wrap">
       <div class="work-head reveal"><div><p class="label">Selected work</p><h2 id="work-title">Work</h2></div><p>Picks from my freelance clients, NIMHANS and Oworks. Click any one to watch it.</p></div>
@@ -274,31 +301,6 @@
       </div>
 
       <div class="more reveal"><a class="btn" href="https://drive.google.com/drive/folders/1AxN5CvukYx2h6cJ4X8Ooe3BF60NZ0vzQ" target="_blank" rel="noopener noreferrer">See everything on Google Drive <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a></div>
-    </div>
-  </section>
-
-  <section class="about" id="about" aria-labelledby="about-title">
-    <div class="wrap">
-      <p class="label reveal">About</p>
-      <h2 id="about-title" class="reveal">Script to final cut</h2>
-      <div class="about-grid">
-        <img class="portrait reveal" src="img/portrait.jpg" alt="Jagannath Desai" width="280" height="280" loading="lazy">
-        <div class="about-text reveal">
-          <p>I'm a film-maker and editor. I can take a project from the script through the shoot to the edit and motion graphics.</p>
-          <p>At NIMHANS I spent two and a half years making films, explainers and reels for the suicide prevention team. Since then I've edited for food brands, a solar company, a tech startup and a feature film, and I now make video and AI-assisted content for healthcare brands at Oworks.</p>
-          <ul class="facts-row">
-            <li><b>Study</b>Bachelor's in Animation &amp; VFX, Arena Animation</li>
-            <li><b>Languages</b>Kannada, English, Telugu, Hindi</li>
-          </ul>
-        </div>
-        <div class="timeline-wrap reveal">
-          <ol class="timeline" aria-label="Work history">
-            <li><h3>Multimedia Designer, Oworks Pvt Ltd</h3><span class="when">Mar 2026 – now</span><p>Video editing, motion graphics and AI-generated content for healthcare campaigns.</p></li>
-            <li><h3>Freelance editor &amp; motion designer</h3><span class="when">Sep – Dec 2025</span><p>Akshar Yoga, Dexler Energy, Janmotsava (film), Chelvies, BYG Brewski, Kuvi Networks.</p></li>
-            <li><h3>Visual Designer, NIMHANS</h3><span class="when">Jan 2023 – Jun 2025</span><p>Suicide Prevention Team (N-SPRITE), Bengaluru.</p></li>
-          </ol>
-        </div>
-      </div>
     </div>
   </section>
 
