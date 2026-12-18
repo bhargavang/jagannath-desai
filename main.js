@@ -2,6 +2,8 @@
 // Every video opens in one <dialog>; its details come from the JSON block at the end of index.html.
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hover = window.matchMedia('(hover: hover)').matches;
+  var play = function (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
 
   var year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
@@ -24,16 +26,18 @@
   var data = JSON.parse(document.getElementById('projects').textContent);
   var dlg = document.getElementById('case');
   var player = dlg.querySelector('.player');
-  var frame = player.querySelector('iframe');
+  var vid = player.querySelector('video');
   var parts = dlg.querySelector('.parts');
   var facts = dlg.querySelector('.facts');
   var link = dlg.querySelector('.case-link');
   var lastFocus = null;
 
   var showPart = function (p, i) {
-    var id = p.parts[i].drive;
-    frame.src = 'https://drive.google.com/file/d/' + id + '/preview';
-    link.href = 'https://drive.google.com/file/d/' + id + '/view';
+    var part = p.parts[i];
+    vid.poster = 'img/' + part.src + '.jpg';
+    vid.src = 'video/' + part.src + '.mp4';
+    play(vid); // opened by a click, so browsers allow sound
+    link.href = 'https://drive.google.com/file/d/' + part.drive + '/view';
     Array.prototype.forEach.call(parts.children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
   };
 
@@ -45,7 +49,7 @@
     dlg.querySelector('[data-f="kind"]').textContent = p.kind;
     dlg.querySelector('[data-f="title"]').textContent = p.title;
     dlg.querySelector('[data-f="text"]').textContent = p.text;
-    frame.title = p.title + ' video';
+    vid.setAttribute('aria-label', p.title + ' video');
     facts.innerHTML = '';
     Object.keys(p.facts).forEach(function (k) {
       var row = document.createElement('div');
@@ -66,12 +70,17 @@
     dlg.querySelector('.case-scroll').scrollTop = 0;
   };
 
-  dlg.querySelector('[data-close]').addEventListener('click', function () { dlg.close(); });
-  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); }); // click on the dimmed backdrop
-  dlg.addEventListener('close', function () {
-    frame.removeAttribute('src'); // stops playback
+  // Stop the video on every way out; the close event alone doesn't fire in every browser.
+  var cleanup = function () {
+    if (!vid.getAttribute('src')) return;
+    vid.pause(); vid.removeAttribute('src'); vid.load(); // stops playback and the download
     if (lastFocus) lastFocus.focus();
-  });
+  };
+  var shut = function () { if (dlg.open) dlg.close(); cleanup(); };
+  dlg.querySelector('[data-close]').addEventListener('click', shut);
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) shut(); }); // click on the dimmed backdrop
+  dlg.addEventListener('cancel', function (e) { e.preventDefault(); shut(); }); // Esc key
+  dlg.addEventListener('close', cleanup);
 
   document.querySelectorAll('button[data-open]').forEach(function (btn) {
     btn.addEventListener('click', function (e) { e.stopPropagation(); open(btn.getAttribute('data-open')); });
@@ -82,6 +91,25 @@
       open(card.getAttribute('data-open'));
     });
   });
+
+  // Silent clips: on cards they play on hover with a mouse, or while on screen on touch screens; the showreel loops while on screen.
+  var clips = document.querySelectorAll('video.pv');
+  var start = function (v) { v.preload = 'auto'; v.classList.add('on'); play(v); };
+  var stop = function (v) { v.pause(); v.classList.remove('on'); };
+  if (!reduce && 'IntersectionObserver' in window) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { e.isIntersecting ? start(e.target) : stop(e.target); });
+    }, { threshold: 0.5 });
+    clips.forEach(function (v) {
+      var card = v.closest('.card');
+      if (card && hover) {
+        card.addEventListener('mouseenter', function () { start(v); });
+        card.addEventListener('mouseleave', function () { stop(v); });
+      } else {
+        seen.observe(v);
+      }
+    });
+  }
 
   // Tool ring: a pause button (touch screens can't hover), and no spinning while it's off screen
   var ringBox = document.querySelector('.icons-r');
