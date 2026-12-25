@@ -94,7 +94,7 @@
   });
 
   // Silent clips: on cards they play on hover with a mouse, or while on screen on touch screens; the showreel loops while on screen.
-  var clips = document.querySelectorAll('video.pv');
+  var clips = document.querySelectorAll('.reel .pv, .grid .pv');
   var start = function (v) { v.preload = 'auto'; v.classList.add('on'); play(v); };
   var stop = function (v) { v.pause(); v.classList.remove('on'); };
   if (!reduce && 'IntersectionObserver' in window) {
@@ -134,5 +134,64 @@
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
   }, { rootMargin: '0px 0px -6% 0px' });
-  document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+  // Headings: wrap each word so it can rise out of its own line
+  var split = function (node, n) {
+    Array.prototype.slice.call(node.childNodes).forEach(function (c) {
+      if (c.nodeType === 1) { n = split(c, n); return; }
+      if (c.nodeType !== 3) return;
+      var frag = document.createDocumentFragment();
+      c.textContent.split(/(\s+)/).forEach(function (w) {
+        if (!w.trim()) { frag.appendChild(document.createTextNode(w)); return; }
+        var o = document.createElement('span'), i = document.createElement('span');
+        o.className = 'wd'; i.textContent = w; i.style.setProperty('--i', n++);
+        o.appendChild(i); frag.appendChild(o);
+      });
+      node.replaceChild(frag, c);
+    });
+    return n;
+  };
+  document.querySelectorAll('.rise').forEach(function (h) { split(h, 0); });
+  document.querySelectorAll('.reveal, .rise').forEach(function (el) { io.observe(el); });
+
+  // Scroll scenes: the showreel growing, the reel columns lining up, the films covering each other
+  var stage = document.querySelector('.stage');
+  var reels = document.querySelector('.grid.reels');
+  var films = document.querySelector('.films');
+  var scenes = Array.prototype.slice.call(films.children);
+  var clamp = function (n) { return Math.max(0, Math.min(1, n)); };
+  var queued = false, live = null;
+  var draw = function () {
+    queued = false;
+    var vh = window.innerHeight, y = window.scrollY;
+    var st = stage.getBoundingClientRect().top;
+    var p = clamp(1 - st / Math.max(1, Math.min(st + y, vh * .8)));
+    stage.style.setProperty('--p', p.toFixed(4));
+    if (p > .85) stage.classList.add('full'); else if (p < .5) stage.classList.remove('full');
+    reels.style.setProperty('--q', clamp((reels.getBoundingClientRect().top - vh * .2) / (vh * .7)).toFixed(4));
+
+    var tops = scenes.map(function (s) { return s.getBoundingClientRect(); });
+    var now = null;
+    scenes.forEach(function (s, i) {
+      s.style.setProperty('--c', i < scenes.length - 1 ? clamp(1 - (tops[i + 1].top - tops[i].top) / tops[i].height).toFixed(4) : 0);
+      if (tops[i].top < vh * .5 && tops[i].bottom > vh * .4) now = s;
+    });
+    if (now !== live) {
+      if (live) stop(live.querySelector('.pv'));
+      if (now) start(now.querySelector('.pv'));
+      live = now;
+    }
+  };
+  var ask = function () { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+  window.addEventListener('scroll', ask, { passive: true });
+  window.addEventListener('resize', ask);
+  draw();
+  // A film reached with the Tab key may be under the next one: scroll to where it's on top
+  scenes.forEach(function (s, i) {
+    s.addEventListener('focusin', function (e) {
+      if (!e.target.matches(':focus-visible')) return;
+      var before = scenes.slice(0, i).reduce(function (h, x) { return h + x.offsetHeight; }, 0);
+      var to = films.getBoundingClientRect().top + window.scrollY + before - (parseFloat(getComputedStyle(s).top) || 0);
+      requestAnimationFrame(function () { window.scrollTo({ top: to, behavior: 'instant' }); });
+    });
+  });
 })();

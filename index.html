@@ -22,11 +22,22 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Jagannath Desai","jobTitle":"Video editor and motion designer","email":"mailto:jagannathdesai7@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Bengaluru","addressCountry":"IN"},"knowsAbout":["Video editing","Motion graphics","Graphic design","Film-making"],"url":"https://bhargavang.github.io/jagannath-desai/"}
 </script>
+<script>
+  // Opening and scroll scenes run only when the visitor allows motion. The doorway is skipped for links into the page and for Back.
+  (function (d) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+    d.classList.add('motion');
+    var n = performance.getEntriesByType('navigation')[0];
+    if (location.hash || (n && n.type === 'back_forward')) return;
+    if (n && n.type === 'reload') history.scrollRestoration = 'manual';
+    d.classList.add('intro');
+  })(document.documentElement);
+</script>
 <style>
   :root {
     --bg: #0f1011; --panel: #17181a; --panel-2: #1e1f22; --line: rgba(243,241,236,.12);
     --ink: #f3f1ec; --muted: #a9a7a1; --accent: #ff5b2e;
-    --wrap: 1200px; --ease: cubic-bezier(.2,.7,.2,1);
+    --wrap: 1200px; --space: clamp(36px, 4.5vw, 56px); --side: max(20px, calc((100vw - var(--wrap)) / 2)); --ease: cubic-bezier(.2,.7,.2,1);
     --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
   }
   * { box-sizing: border-box; }
@@ -62,31 +73,49 @@
   .btn svg { width: 16px; height: 16px; }
 
   /* Hero */
-  .hero { padding: clamp(40px, 8vw, 96px) 0 clamp(40px, 6vw, 72px); }
+  .hero { --fs: calc((100vw - 2 * var(--side)) / 8.1); padding: clamp(12px, 1.6vw, 20px) 0 clamp(18px, 2vw, 26px); }
   .hero .label { display: flex; align-items: center; gap: 10px; }
   .hero .label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-  .hero h1 { margin: 22px 0 0; font-weight: 800; font-stretch: 125%; text-transform: uppercase; font-size: clamp(32px, 10.4vw, 156px); line-height: .9; letter-spacing: -.015em; }
-  .hero h1 span { display: block; color: transparent; -webkit-text-stroke: 1.5px var(--ink); }
-  .hero-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(24px, 4vw, 56px); align-items: end; margin-top: clamp(28px, 4vw, 48px); }
-  .hero-copy p { margin: 0 0 26px; max-width: 30em; font-size: clamp(17px, 1.6vw, 20px); color: var(--muted); }
+  .hero h1 { margin: 12px 0 0; font-weight: 800; font-stretch: 125%; text-transform: uppercase; font-size: var(--fs); line-height: .9; letter-spacing: -.015em; }
+  .hero h1 .ln { display: block; overflow: hidden; padding-top: .04em; margin-top: -.04em; }
+  .hero h1 .ln > span { display: block; }
+  .hero h1 .out { color: transparent; -webkit-text-stroke: 1.5px var(--ink); }
+  .hero-copy { display: grid; gap: 18px; margin-top: 18px; }
+  .hero-copy p { margin: 0; max-width: 34em; font-size: clamp(16px, 1.45vw, 18px); line-height: 1.55; color: var(--muted); }
   .hero-copy p strong { color: var(--ink); font-weight: 500; }
-  @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } }
+  /* On wide screens the intro sits beside "Desai", with the buttons under the name */
+  @media (min-width: 861px) {
+    .hero-copy { grid-template-columns: 54% 1fr; align-items: end; gap: 0; margin-top: calc(var(--fs) * -.86); }
+    .hero-copy p { order: 2; }
+    .hero-copy .btns { padding-top: calc(var(--fs) * .86 + 16px); }
+  }
 
-  .reel { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: var(--panel); aspect-ratio: 16 / 9; cursor: pointer; color: var(--ink); text-align: left; }
-  .reel img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease), opacity .3s; opacity: .85; }
-  .reel:hover img { transform: scale(1.03); opacity: 1; }
-  .reel .play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: var(--accent); transition: scale .3s var(--ease); }
+  /* Showreel: starts as wide as the text, grows to the whole screen while you scroll. --p goes 0 to 1 in main.js */
+  .stage { --p: 1; }
+  .reel { position: relative; display: block; width: 100%; height: 100vh; height: 100svh; padding: 0; border: 0; overflow: hidden; background: var(--panel); cursor: pointer; color: var(--ink); font-family: inherit; text-align: left;
+    clip-path: inset(0 calc(var(--side) * (1 - var(--p))) 0 round calc(14px * (1 - var(--p)))); }
+  .reel img { width: 100%; height: 100%; object-fit: cover; }
+  .reel .pv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s; }
+  .reel .pv.on { opacity: 1; }
+  .reel .play { position: absolute; z-index: 2; left: 50%; top: 50%; translate: -50% calc(-50% - 26vh * (1 - var(--p))); display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: var(--accent); transition: scale .3s var(--ease); }
   .reel:hover .play { scale: 1.08; }
   .reel .play svg { width: 26px; height: 26px; margin-left: 4px; fill: #fff; }
-  .reel .cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; padding: 40px 18px 14px; background: linear-gradient(transparent, rgba(0,0,0,.7)); font: 500 12px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+  .reel .cap { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: end; gap: 20px; padding: 120px var(--side) 28px; background: linear-gradient(transparent, rgba(0,0,0,.78)); }
+  .reel .cap b { overflow: hidden; font-weight: 800; font-stretch: 125%; text-transform: uppercase; font-size: clamp(30px, 6vw, 84px); line-height: .98; letter-spacing: -.01em; }
+  .reel .cap b > span { display: block; }
+  .reel .cap .t { font: 500 14px/1.6 var(--mono); letter-spacing: .1em; }
+  .motion .reel .cap b > span { transform: translateY(105%); transition: transform .8s var(--ease); }
+  .motion .stage.full .cap b > span { transform: none; }
+  @media (min-width: 861px) { .motion .stage { height: 140vh; height: 140svh; } .motion .reel { position: sticky; top: 0; } }
+  @media (max-width: 860px) { .reel { height: 56vh; height: 56svh; } .reel .play { translate: -50% -50%; width: 64px; height: 64px; } .reel .cap { padding-bottom: 18px; } }
 
   /* Tool ring (same build as the 3D carousel on bhargavang.github.io) */
-  .tools { padding: clamp(40px, 6vw, 72px) 0 8px; border-top: 1px solid var(--line); }
+  .tools { padding: var(--space) 0 20px; }
   .tools-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: baseline; }
   .tools-head h2 { margin: 8px 0 0; font-weight: 700; font-stretch: 112%; font-size: clamp(26px, 3vw, 36px); letter-spacing: -.01em; }
-  .icons-r { width: min(980px, 100%); height: 300px; margin: 8px auto 0; perspective: 1400px; overflow: hidden;
+  .icons-r { width: min(980px, 100%); height: 236px; margin: 0 auto; perspective: 1400px; overflow: hidden;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
-  .icons-r .ring { position: relative; width: 124px; height: 144px; margin: 60px auto 0; transform-style: preserve-3d; animation: spin3d 46s linear infinite; }
+  .icons-r .ring { position: relative; width: 124px; height: 144px; margin: 40px auto 0; transform-style: preserve-3d; animation: spin3d 46s linear infinite; }
   .icons-r:hover .ring, .icons-r.paused .ring { animation-play-state: paused; }
   .icons-r .tc { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 12px; padding: 0 8px; border-radius: 18px; background: var(--panel-2); text-align: center;
     box-shadow: 0 0 0 1px var(--line), 0 24px 40px -24px rgba(0,0,0,.9); transform: rotateY(var(--a)) translateZ(var(--z, 390px)); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
@@ -104,31 +133,27 @@
   .ring-toggle svg { width: 14px; height: 14px; fill: currentColor; }
   .ring-toggle .i-play, .ring-toggle[aria-pressed="true"] .i-pause { display: none; }
   .ring-toggle[aria-pressed="true"] .i-play { display: inline; }
-  @media (max-width: 760px) { .icons-r { height: 250px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); } .icons-r .tc { --z: 250px; } .icons-r .ring { width: 96px; height: 116px; } .icons-r .tc svg { width: 30px; height: 30px; } .icons-r .app { width: 36px; height: 36px; font-size: 16px; } .icons-r .tc span { font-size: 11.5px; } }
+  @media (max-width: 760px) { .icons-r { height: 224px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); } .icons-r .tc { --z: 250px; } .icons-r .ring { width: 96px; height: 116px; } .icons-r .tc svg { width: 30px; height: 30px; } .icons-r .app { width: 36px; height: 36px; font-size: 16px; } .icons-r .tc span { font-size: 11.5px; } }
   @media (prefers-reduced-motion: reduce) { .icons-r { height: auto; -webkit-mask-image: none; mask-image: none; perspective: none; } .icons-r .ring { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: auto; height: auto; margin: 24px 0 0; animation: none; } .icons-r .tc { position: static; width: 124px; height: 124px; transform: none; } }
 
   /* Work */
-  .work { padding: clamp(56px, 8vw, 104px) 0; border-top: 1px solid var(--line); }
+  .work { padding: var(--space) 0; border-top: 1px solid var(--line); }
   .work-head { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: end; }
   .work-head h2, .about h2, .contact h2 { margin: 8px 0 0; font-weight: 800; font-stretch: 125%; text-transform: uppercase; font-size: clamp(36px, 6vw, 76px); line-height: .95; letter-spacing: -.01em; }
-  .work-head p { margin: 0; color: var(--muted); max-width: 32em; justify-self: end; }
-  @media (max-width: 760px) { .work-head { grid-template-columns: 1fr; } .work-head p { justify-self: start; } }
-  .group { margin-top: clamp(36px, 5vw, 56px); }
+  .work-head > p { margin: 0; color: var(--muted); max-width: 32em; justify-self: end; }
+  @media (max-width: 760px) { .work-head { grid-template-columns: 1fr; } .work-head > p { justify-self: start; } }
+  .group { margin-top: clamp(24px, 3vw, 36px); }
   .group > .label { display: flex; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
   .grid { display: grid; gap: 18px; margin-top: 20px; }
   .grid.reels { grid-template-columns: repeat(3, 1fr); }
-  .grid.films { grid-template-columns: repeat(2, 1fr); }
-  .grid.films .card:first-child { grid-column: 1 / -1; }
   @media (max-width: 860px) { .grid.reels { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 560px) { .grid.reels { gap: 12px; } .grid.films { grid-template-columns: 1fr; } .grid.reels .card h3 { font-size: 17px; } }
+  @media (max-width: 560px) { .grid.reels { gap: 12px; } .grid.reels .card h3 { font-size: 17px; } }
   .card { cursor: pointer; }
   .card .thumb { position: relative; overflow: hidden; border-radius: 12px; background: var(--panel); aspect-ratio: 4 / 5; }
-  .grid.films .thumb { aspect-ratio: 16 / 9; }
   .card .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
   .card:hover .thumb img { transform: scale(1.04); }
-  .card .thumb .pv, .reel .pv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s; z-index: 1; }
-  .card .thumb .pv.on, .reel .pv.on { opacity: 1; }
-  .reel .play, .reel .cap { z-index: 2; }
+  .card .thumb .pv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s; z-index: 1; }
+  .card .thumb .pv.on { opacity: 1; }
   .card .thumb .len { z-index: 2; position: absolute; right: 10px; bottom: 10px; padding: 4px 8px; border-radius: 6px; background: rgba(0,0,0,.72); font: 500 12px/1.3 var(--mono); }
   .card .thumb .pi { z-index: 2; position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--accent); opacity: 0; scale: .85; transition: opacity .3s, scale .3s var(--ease); }
   .card:hover .thumb .pi, .card:focus-within .thumb .pi { opacity: 1; scale: 1; }
@@ -137,7 +162,28 @@
   .card h3 button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
   .card .meta { margin: 6px 0 0; font: 400 12.5px/1.5 var(--mono); letter-spacing: .04em; color: var(--muted); }
   .card .desc { margin: 10px 0 0; color: var(--muted); font-size: 15.5px; }
-  .more { margin-top: 36px; }
+
+  /* Films: full-screen scenes. Each one sticks and the next slides over it; --c (0 to 1, main.js) is how far it's covered */
+  .films { margin-top: 20px; }
+  .scene { position: relative; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
+  .scene .thumb { flex: 1; min-height: 0; border-radius: 0; aspect-ratio: 16 / 9; }
+  .scene .bar { display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px 40px; align-items: center; padding: 18px var(--side) 20px; background: var(--bg); }
+  .scene h3 { margin: 0; font-weight: 800; font-stretch: 125%; text-transform: uppercase; font-size: clamp(24px, 3.7vw, 50px); line-height: 1; letter-spacing: -.01em; }
+  .scene h3 button { text-transform: inherit; letter-spacing: inherit; }
+  .scene .meta { margin: 0; } .scene .desc { margin: 4px 0 0; }
+  .scene .thumb .len { right: var(--side); bottom: 16px; }
+  @media (max-width: 760px) { .scene .bar { grid-template-columns: 1fr; } }
+  .motion .scene { position: sticky; top: 0; }
+  .motion .scene .thumb, .motion .scene .bar { transform: scale(calc(1 - .06 * var(--c, 0))); opacity: calc(1 - .6 * var(--c, 0)); }
+  @media (min-width: 761px) { .motion .scene { height: 100vh; height: 100svh; } .motion .scene .thumb { aspect-ratio: auto; } }
+  @media (max-width: 760px) { .motion .scene { top: 68px; min-height: 400px; } }
+
+  /* Reels: the columns start out of step and line up as you scroll. --q goes 1 to 0 in main.js */
+  .motion .grid.reels .card { translate: 0 calc(var(--q, 0) * var(--step, 0px)); }
+  .motion .grid.reels .card:nth-child(3n + 2) { --step: 90px; }
+  .motion .grid.reels .card:nth-child(3n) { --step: 180px; }
+  @media (max-width: 860px) { .motion .grid.reels .card:nth-child(n) { --step: 0px; } .motion .grid.reels .card:nth-child(even) { --step: 70px; } }
+  .more { margin-top: 24px; }
 
   /* Case sheet */
   dialog.case { width: min(1000px, calc(100vw - 24px)); max-width: none; max-height: calc(100vh - 24px); margin: auto; padding: 0; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); color: var(--ink); overflow: hidden; }
@@ -167,8 +213,8 @@
   @media (max-width: 760px) { .case-body { grid-template-columns: 1fr; } }
 
   /* About */
-  .about { padding: clamp(56px, 8vw, 104px) 0; border-top: 1px solid var(--line); }
-  .about-grid { display: grid; grid-template-columns: 220px 1fr 1fr; gap: clamp(24px, 4vw, 56px); margin-top: clamp(28px, 4vw, 44px); }
+  .about { padding: var(--space) 0; border-top: 1px solid var(--line); }
+  .about-grid { display: grid; grid-template-columns: 220px 1fr 1fr; gap: clamp(24px, 4vw, 56px); margin-top: clamp(20px, 2.4vw, 30px); }
   .portrait { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 16px; filter: grayscale(.15); }
   .about-text p { margin: 0 0 16px; color: var(--muted); }
   .about-text p:first-child { color: var(--ink); font-size: 20px; line-height: 1.5; }
@@ -182,26 +228,53 @@
   .facts-row { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 8px; padding: 18px 0 0; border-top: 1px solid var(--line); list-style: none; }
   .facts-row li { font-size: 15px; }
   .facts-row b { display: block; font: 500 11.5px/1.6 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .timeline li:last-child { padding-bottom: 0; }
+  @media (min-width: 961px) { .portrait { aspect-ratio: auto; height: 0; min-height: 100%; } }
   @media (max-width: 960px) { .about-grid { grid-template-columns: 160px 1fr; } .timeline-wrap { grid-column: 1 / -1; } }
   @media (max-width: 560px) { .about-grid { grid-template-columns: 1fr; } .portrait { width: 140px; } }
 
   /* Contact */
-  .contact { padding: clamp(64px, 10vw, 128px) 0; border-top: 1px solid var(--line); }
-  .contact h2 { max-width: 12em; }
+  .contact { padding: var(--space) 0; border-top: 1px solid var(--line); }
   .contact h2 em { font-style: normal; color: var(--accent); }
-  .contact p { margin: 20px 0 30px; max-width: 34em; color: var(--muted); }
-  .contact-list { display: flex; flex-wrap: wrap; gap: 10px 32px; margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
+  .contact p { margin: 14px 0 20px; max-width: 34em; color: var(--muted); }
+  .contact-list { display: flex; flex-wrap: wrap; gap: 10px 32px; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
   .contact-list a { color: var(--ink); text-underline-offset: 4px; }
-  .foot { padding: 26px 0 34px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  .foot { padding: 18px 0 20px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
   .foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
 
   /* Reveal */
   .js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
   .js .reveal.in { opacity: 1; transform: none; }
+  /* Headings: each word rises out of its own line */
+  .wd { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .06em; margin-bottom: -.06em; }
+  .wd > span { display: inline-block; transform: translateY(110%); transition: transform .8s var(--ease); transition-delay: calc(var(--i) * 60ms); }
+  .in .wd > span { transform: none; }
+
+  /* Opening: the page shows through a doorway that grows to the edges */
+  .page { background: var(--bg); overflow-x: clip; }
+  .door { display: none; }
+  .intro { --dx: calc(50vw - max(80px, 9vw)); }
+  .intro body { animation: wall 1.5s step-end; }
+  .intro .page { animation: door 1.05s .4s cubic-bezier(.7, 0, .2, 1) backwards; }
+  /* The orange outline: a sheet behind the page, cut 2px wider than the doorway */
+  .intro .door { display: block; position: fixed; z-index: -1; inset: 0; pointer-events: none; visibility: hidden; background: var(--accent); animation: frame 1.05s .4s cubic-bezier(.7, 0, .2, 1) backwards; }
+  .intro .door-name { display: block; position: fixed; z-index: 60; left: 0; right: 0; top: 30vh; text-align: center; font-weight: 800; font-stretch: 125%; font-size: 20px; pointer-events: none; opacity: 0; animation: name .6s; }
+  .door-name { display: none; }
+  .intro .hero h1 .ln > span { animation: rise .9s 1s var(--ease) backwards; }
+  .intro .hero h1 .ln + .ln > span { animation-delay: 1.1s; }
+  .intro .hero .label, .intro .hero-copy > * { animation: up .7s 1.25s var(--ease) backwards; }
+  @keyframes wall { 0% { background: var(--panel-2); } 100% { background: var(--bg); } }
+  @keyframes door { from { clip-path: inset(48vh var(--dx) calc(100% - 100vh) round 50vw 50vw 0 0); } to { clip-path: inset(0 0 calc(100% - 100vh) round 0 0 0 0); } }
+  @keyframes frame { from { visibility: visible; clip-path: inset(calc(48vh - 2px) calc(var(--dx) - 2px) 0 round 50vw 50vw 0 0); } to { visibility: visible; clip-path: inset(-2px -2px 0 round 0 0 0 0); } }
+  @keyframes name { 0%, 55% { opacity: 1; } }
+  @keyframes rise { from { transform: translateY(108%); } }
+  @keyframes up { from { opacity: 0; transform: translateY(14px); } }
 </style>
 </head>
 <body id="top">
 <a class="skip" href="#work">Skip to work</a>
+<div class="door" aria-hidden="true"></div><div class="door-name" aria-hidden="true">JD</div>
+<div class="page">
 <header class="nav">
   <div class="wrap">
     <a class="mark" href="#top" aria-label="Jagannath Desai, back to top">JD</a>
@@ -212,8 +285,7 @@
 <main>
   <section class="hero wrap" aria-labelledby="hero-title">
     <p class="label">Video editor &amp; motion designer · Bengaluru</p>
-    <h1 id="hero-title">Jagannath <span>Desai</span></h1>
-    <div class="hero-grid">
+    <h1 id="hero-title"><span class="ln"><span>Jagannath</span></span> <span class="ln"><span class="out">Desai</span></span></h1>
       <div class="hero-copy">
         <p>I cut <strong>reels, brand films and explainers</strong> for restaurants, startups and healthcare teams, and add the motion graphics myself. Three and a half years in Premiere Pro and After Effects, two and a half of them making films for NIMHANS.</p>
         <div class="btns">
@@ -221,13 +293,15 @@
           <a class="btn" href="mailto:jagannathdesai7@gmail.com">Email me</a>
         </div>
       </div>
-      <button class="reel" type="button" data-open="showreel" aria-label="Play the editing showreel, 1 minute 22 seconds">
-        <img src="img/showreel.jpg" alt="" width="1280" height="720" fetchpriority="high"><video class="pv" src="video/showreel-preview.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-        <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></span>
-        <span class="cap" aria-hidden="true"><span>Editing showreel</span><span>01:22</span></span>
-      </button>
-    </div>
   </section>
+
+  <div class="stage">
+    <button class="reel" type="button" data-open="showreel" aria-label="Play the editing showreel, 1 minute 22 seconds">
+      <img src="img/showreel-wide.jpg" alt="" width="1280" height="572" fetchpriority="high"><video class="pv" src="video/showreel-wide.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></span>
+      <span class="cap" aria-hidden="true"><b><span>Editing showreel</span></b><span class="t">01:22</span></span>
+    </button>
+  </div>
 
   <section class="tools" aria-labelledby="tools-title">
     <div class="wrap tools-head"><div><p class="label">Toolkit</p><h2 id="tools-title">What I work with</h2></div></div>
@@ -253,7 +327,7 @@
   <section class="about" id="about" aria-labelledby="about-title">
     <div class="wrap">
       <p class="label reveal">About</p>
-      <h2 id="about-title" class="reveal">Script to final cut</h2>
+      <h2 id="about-title" class="rise">Script to final cut</h2>
       <div class="about-grid">
         <img class="portrait reveal" src="img/portrait.jpg" alt="Jagannath Desai" width="640" height="640" loading="lazy">
         <div class="about-text reveal">
@@ -277,7 +351,7 @@
 
   <section class="work" id="work" aria-labelledby="work-title">
     <div class="wrap">
-      <div class="work-head reveal"><div><p class="label">Selected work</p><h2 id="work-title">Work</h2></div><p>Picks from my freelance clients, NIMHANS and Oworks. Click any one to watch it.</p></div>
+      <div class="work-head"><div><p class="label reveal">Selected work</p><h2 id="work-title" class="rise">Work</h2></div><p class="reveal">Picks from my freelance clients, NIMHANS and Oworks. Click any one to watch it.</p></div>
 
       <div class="group">
         <p class="label reveal"><span>Reels &amp; social</span><span>9:16</span></p>
@@ -285,7 +359,7 @@
           <article class="card reveal" data-open="haldirams"><div class="thumb"><video class="pv" src="video/haldirams-preview.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video><img src="img/haldirams.jpg" alt="Spiced snacks in a bowl, from the Haldiram's reel" loading="lazy" width="720" height="1280"><span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></span><span class="len">0:24</span></div><h3><button type="button" data-open="haldirams">Haldiram's</button></h3><p class="meta">Product reel · Edit, motion type</p></article>
           <article class="card reveal" data-open="byg"><div class="thumb"><video class="pv" src="video/byg-preview.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video><img src="img/byg.jpg" alt="A red cocktail under warm bar light, from the BYG Brewski reel" loading="lazy" width="720" height="1280"><span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></span><span class="len">0:25</span></div><h3><button type="button" data-open="byg">BYG Brewski</button></h3><p class="meta">Guest-shift night reel · Edit</p></article>
           <article class="card reveal" data-open="chelvies"><div class="thumb"><video class="pv" src="video/chelvies-product-preview.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video><img src="img/chelvies-product.jpg" alt="A gloved hand slicing a chocolate cake, from the Chelvies reel" loading="lazy" width="720" height="1280"><span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></span><span class="len">2 reels</span></div><h3><button type="button" data-open="chelvies">Chelvies</button></h3><p class="meta">Product + event reels · Edit, motion type</p></article>
-          <article class="card reveal" data-open="sadbhava-hospital"><div class="thumb"><video class="pv" src="video/sadbhava-hospital-preview.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video><img src="img/sadbhava-hospital.jpg" alt="A presenter in front of a 3D illustration of tablets dissolving in the stomach" loading="lazy" width="720" height="1280"><span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></span><span class="len">2:30</span></div><h3><button type="button" data-open="sadbhava-hospital">Kuvi Networks</button></h3><p class="meta">Talking-head reel · Edit, graphics</p></article>
+          <article class="card reveal" data-open="sadbhava-hospital"><div class="thumb"><video class="pv" src="video/sadbhava-hospital-preview.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video><img src="img/sadbhava-hospital.jpg" alt="A presenter in front of a 3D illustration of tablets dissolving in the stomach" loading="lazy" width="720" height="1280"><span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></span><span class="len">2:30</span></div><h3><button type="button" data-open="sadbhava-hospital">Sadbhava Hospital</button></h3><p class="meta">Talking-head reel · Edit, graphics</p></article>
           <article class="card reveal" data-open="sadbhava"><div class="thumb"><video class="pv" src="video/sadbhava-gut-reset-preview.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video><img src="img/sadbhava-gut-reset.jpg" alt="A gold number 21 wrapped in blue and purple ribbon under the title 'The 21-Day Gut Reset'" loading="lazy" width="720" height="1280"><span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></span><span class="len">0:47</span></div><h3><button type="button" data-open="sadbhava">Sadbhava Lifestyle</button></h3><p class="meta">Campaign reel · at Oworks</p></article>
           <article class="card reveal" data-open="tpsl"><div class="thumb"><video class="pv" src="video/tpsl-preview.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video><img src="img/tpsl.jpg" alt="A young man sitting alone on a bed, looking at his phone" loading="lazy" width="720" height="1280"><span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></span><span class="len">1:11</span></div><h3><button type="button" data-open="tpsl">"You don't have to fix it"</button></h3><p class="meta">Short drama · NIMHANS N-SPRITE</p></article>
         </div>
@@ -293,13 +367,16 @@
 
       <div class="group">
         <p class="label reveal"><span>Films &amp; explainers</span><span>16:9</span></p>
-        <div class="grid films">
-          <article class="card reveal" data-open="nsprite"><div class="thumb"><video class="pv" src="video/nsprite-preview.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video><img src="img/nsprite.jpg" alt="A glowing map of India with the caption 'Suicide is a leading cause of death'" loading="lazy" width="1280" height="720"><span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></span><span class="len">2:45</span></div><h3><button type="button" data-open="nsprite">N-SPRITE programme explainer</button></h3><p class="meta">NIMHANS · Edit, motion graphics</p><p class="desc">Explains NIMHANS's suicide prevention programme with a data map, caption cards and live footage.</p></article>
-          <article class="card reveal" data-open="gatekeeper"><div class="thumb"><video class="pv" src="video/gatekeeper-preview.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video><img src="img/gatekeeper.jpg" alt="Blurred city lights with the caption 'Every year, millions of people battle thoughts of self-harm'" loading="lazy" width="1280" height="720"><span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></span><span class="len">2:12</span></div><h3><button type="button" data-open="gatekeeper">Be a gatekeeper</button></h3><p class="meta">NIMHANS · Campaign film</p></article>
-          <article class="card reveal" data-open="dexler"><div class="thumb"><video class="pv" src="video/dexler-preview.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video><img src="img/dexler.jpg" alt="A man in front of solar panels with the caption 'Open access solar power project'" loading="lazy" width="1280" height="720"><span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></span><span class="len">1:03</span></div><h3><button type="button" data-open="dexler">Dexler Energy</button></h3><p class="meta">Interview film · 4K</p></article>
-        </div>
       </div>
+    </div>
 
+    <div class="films">
+      <article class="card scene" data-open="nsprite"><div class="thumb"><video class="pv" src="video/nsprite-wide.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video><img src="img/nsprite-wide.jpg" alt="A glowing map of India with the caption 'Suicide is a leading cause of death'" loading="lazy" width="1280" height="720"><span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></span><span class="len">2:45</span></div><div class="bar"><h3 class="rise"><button type="button" data-open="nsprite">N-SPRITE programme explainer</button></h3><div><p class="meta">NIMHANS · Edit, motion graphics</p><p class="desc">Explains NIMHANS's suicide prevention programme with a data map, caption cards and live footage.</p></div></div></article>
+      <article class="card scene" data-open="gatekeeper"><div class="thumb"><video class="pv" src="video/gatekeeper-wide.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video><img src="img/gatekeeper-wide.jpg" alt="Blurred city lights with the caption 'Every year, millions of people battle thoughts of self-harm'" loading="lazy" width="1280" height="720"><span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></span><span class="len">2:12</span></div><div class="bar"><h3 class="rise"><button type="button" data-open="gatekeeper">Be a gatekeeper</button></h3><div><p class="meta">NIMHANS · Campaign film</p></div></div></article>
+      <article class="card scene" data-open="dexler"><div class="thumb"><video class="pv" src="video/dexler-wide.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video><img src="img/dexler-wide.jpg" alt="A man in front of solar panels with the caption 'Open access solar power project'" loading="lazy" width="1280" height="720"><span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></span><span class="len">1:03</span></div><div class="bar"><h3 class="rise"><button type="button" data-open="dexler">Dexler Energy</button></h3><div><p class="meta">Interview film · 4K</p></div></div></article>
+    </div>
+
+    <div class="wrap">
       <div class="more reveal"><a class="btn" href="https://drive.google.com/drive/folders/1AxN5CvukYx2h6cJ4X8Ooe3BF60NZ0vzQ" target="_blank" rel="noopener noreferrer">See everything on Google Drive <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a></div>
     </div>
   </section>
@@ -307,7 +384,7 @@
   <section class="contact" id="contact" aria-labelledby="contact-title">
     <div class="wrap">
       <p class="label reveal">Contact</p>
-      <h2 id="contact-title" class="reveal">Got footage that needs <em>a cut?</em></h2>
+      <h2 id="contact-title" class="rise">Got footage that needs <em>a cut?</em></h2>
       <p class="reveal">Send me the brief, the footage or just the idea.</p>
       <div class="btns reveal">
         <a class="btn solid" href="mailto:jagannathdesai7@gmail.com?subject=Video%20project">Email me</a>
@@ -323,6 +400,7 @@
 </main>
 
 <footer class="foot"><div class="wrap"><span>© <span id="year">2026</span> Jagannath Desai</span><a href="#top">Back to top ↑</a></div></footer>
+</div>
 
 <dialog class="case" id="case" aria-labelledby="case-title">
   <button class="case-close" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -342,7 +420,7 @@
   "haldirams": { "title": "Haldiram's", "kind": "Product reel", "ratio": "v", "text": "Close food shots cut on the beat, with bold type that lands on each cut and a pack shot to finish.", "facts": { "Length": "0:24", "Role": "Editing, motion type", "Format": "9:16 reel" }, "parts": [{ "src": "haldirams", "drive": "1kRoja9fZhjc-bvguDqS0j9U9IhQ4LrNY" }] },
   "byg": { "title": "BYG Brewski", "kind": "Guest-shift night reel", "ratio": "v", "text": "A weekend guest shift at BYG Brewski: low, warm shots of the bar, the cocktails and the kitchen, ending on the brewery's mark.", "facts": { "Client": "BYG Brewski", "Length": "0:25", "Role": "Editing", "Format": "9:16 reel" }, "parts": [{ "src": "byg", "drive": "1hbXKyHwij4IGoM74K-WTWDF0vpE1Zu4d" }] },
   "chelvies": { "title": "Chelvies", "kind": "Product + event reels", "ratio": "v", "text": "Two reels for Chelvies: a product piece with hand-drawn motion type, and a recap of their Founders Over Breakfast meet-up.", "facts": { "Client": "Chelvies", "Length": "0:19 and 0:25", "Role": "Editing, motion type", "Format": "9:16 reels" }, "parts": [{ "label": "Product reel", "src": "chelvies-product", "drive": "1zkXOwr7iIdTo1DFEm7_rJ3mJNObhdv6p" }, { "label": "Founders Over Breakfast", "src": "chelvies-event", "drive": "1Hq38WZGdreU6MxOaE9joG8Cp83uzTvRy" }] },
-  "sadbhava-hospital": { "title": "Kuvi Networks", "kind": "Talking-head reel", "ratio": "v", "text": "A presenter explains prescription errors and taking medicines safely. Word-by-word captions, medical illustrations and scenes placed behind the speaker keep a longer talk moving.", "facts": { "Client": "Kuvi Networks", "Length": "2:30", "Role": "Editing, graphics", "Format": "9:16 reel" }, "parts": [{ "src": "sadbhava-hospital" }] },
+  "sadbhava-hospital": { "title": "Sadbhava Hospital", "kind": "Talking-head reel", "ratio": "v", "text": "A presenter explains prescription errors and taking medicines safely. Word-by-word captions, medical illustrations and scenes placed behind the speaker keep a longer talk moving.", "facts": { "Client": "Sadbhava Hospital", "Length": "2:30", "Role": "Editing, graphics", "Format": "9:16 reel" }, "parts": [{ "src": "sadbhava-hospital" }] },
   "sadbhava": { "title": "Sadbhava Lifestyle", "kind": "Campaign reel", "ratio": "v", "text": "A motion-graphics reel for an obesity and metabolic clinic's 21-day gut reset programme. Animated type, a gold 3D \"21\" and simple illustrations explain what's included and how to join.", "facts": { "Client": "Sadbhava Lifestyle, via Oworks", "Length": "0:47", "Role": "Editing, motion graphics", "Format": "9:16 reel" }, "parts": [{ "src": "sadbhava-gut-reset" }] },
   "tpsl": { "title": "\"You don't have to fix it\"", "kind": "Short drama", "ratio": "v", "text": "A short, quiet drama for NIMHANS's suicide prevention team about noticing when a friend is struggling.", "facts": { "Client": "NIMHANS N-SPRITE", "Length": "1:11", "Role": "Editing", "Format": "9:16 reel" }, "parts": [{ "src": "tpsl", "drive": "1nZWvs2pXB44R9-NNmBzV6RN0pfcn6VQl" }] },
   "nsprite": { "title": "N-SPRITE programme explainer", "kind": "Explainer", "ratio": "h", "text": "Explains NIMHANS's suicide prevention programme: who it supports, how follow-up works and why it matters, with a data map, caption cards and live footage.", "facts": { "Client": "NIMHANS N-SPRITE", "Length": "2:45", "Role": "Editing, motion graphics", "Format": "16:9" }, "parts": [{ "src": "nsprite", "drive": "1jY-18U2k-oy195tjnj6CLcY69-ZwSA0n" }] },
