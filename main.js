@@ -37,7 +37,8 @@
     vid.poster = 'img/' + part.src + '.jpg';
     vid.src = 'video/' + part.src + '.mp4';
     play(vid); // opened by a click, so browsers allow sound
-    link.href = 'https://drive.google.com/file/d/' + part.drive + '/view';
+    link.style.display = part.drive ? '' : 'none';
+    if (part.drive) link.href = 'https://drive.google.com/file/d/' + part.drive + '/view';
     Array.prototype.forEach.call(parts.children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
   };
 
